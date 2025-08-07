@@ -21,6 +21,8 @@ public class Notification {
 
     private String message;
 
+    private String title;
+
     @Column(name = "read_flag")
     private boolean read = false;
 

@@ -56,6 +56,8 @@ public class User implements UserDetails {
                 .map(role -> (GrantedAuthority) role::getAuthority)
                 .collect(Collectors.toSet());
     }
+    @Column(name = "budget_limit")
+    private Double budgetLimit;
 
     @Override
     public String getPassword() {

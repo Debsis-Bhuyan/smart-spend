@@ -2,6 +2,7 @@ package com.debasis.smartspend.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -11,6 +12,7 @@ import java.time.LocalDate;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class Transaction {
 
     @Id
@@ -19,6 +21,7 @@ public class Transaction {
 
     private double amount;
 
+    private String title;
     @Enumerated(EnumType.STRING)
     private TransactionType type; // INCOME or EXPENSE
 

@@ -8,4 +8,5 @@ import java.util.Optional;
 
 public interface BudgetRepository extends JpaRepository<Budget, Long> {
     Optional<Budget> findByUserAndMonthAndYear(User user, int month, int year);
+    Optional<Budget> findByIdAndUser(Long id,User user);
 }

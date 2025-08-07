@@ -2,6 +2,7 @@ package com.debasis.smartspend.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -12,6 +13,7 @@ import java.time.LocalDate;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class Goal {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -21,13 +23,18 @@ public class Goal {
 
     private double targetAmount;
 
-    private double currentSaved = 0;
+    private Double currentSaved = 0.0;
 
     private LocalDate targetDate;
 
     private boolean achieved = false;
 
+    public Boolean getAchieved() {
+        return achieved;
+    }
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;
+
+
 }
