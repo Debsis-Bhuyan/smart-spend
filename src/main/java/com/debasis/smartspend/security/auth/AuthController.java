@@ -1,9 +1,15 @@
 package com.debasis.smartspend.security.auth;
 
+import com.debasis.smartspend.dto.AdminUserDto;
+import com.debasis.smartspend.entity.User;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -43,5 +49,20 @@ public class AuthController {
     public ResponseEntity<Void> logout(@RequestParam String email) {
         authService.logout(email);
         return ResponseEntity.ok().build();
+    }
+    @PostMapping("/me")
+    public ResponseEntity<AdminUserDto> getCurrentUser() {
+        User user = authService.getCurrentUser();
+        AdminUserDto userDto = new AdminUserDto();
+        userDto.setId(user.getId());
+        userDto.setName(user.getFullName());
+        userDto.setEmail(user.getEmail());
+        userDto.setRole(user.getRoles().toString());
+        return ResponseEntity.ok(userDto);
+    }
+    @PutMapping("/update")
+    public ResponseEntity<AdminUserDto> updateProfile(@AuthenticationPrincipal UserDetails user,
+                                                 @RequestBody AdminUserDto updatedUser) {
+        return ResponseEntity.ok(authService.updateUserProfile(user.getUsername(), updatedUser));
     }
 }

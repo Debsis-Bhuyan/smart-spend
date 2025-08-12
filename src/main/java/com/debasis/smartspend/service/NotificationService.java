@@ -9,5 +9,4 @@ public interface NotificationService {
     void createNotification(String message);
     List<NotificationDTO> getUnreadNotificationsForCurrentUser();
     void markAsRead(Long notificationId);
-
 }

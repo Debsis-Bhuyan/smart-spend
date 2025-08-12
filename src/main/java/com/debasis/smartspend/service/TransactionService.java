@@ -22,4 +22,6 @@ public interface TransactionService {
 
     // ✅ Pagination
     List<TransactionDto> getTransactionsWithPagination(String username, int page, int size);
+
+    List<TransactionDto> getRecentTransactions();
 }

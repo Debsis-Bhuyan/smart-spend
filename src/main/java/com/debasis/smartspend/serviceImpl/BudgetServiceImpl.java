@@ -7,10 +7,14 @@ import com.debasis.smartspend.exception.ResourceNotFoundException;
 import com.debasis.smartspend.mapper.BudgetMapper;
 import com.debasis.smartspend.repository.BudgetRepository;
 import com.debasis.smartspend.repository.UserRepository;
+import com.debasis.smartspend.security.auth.AuthenticationService;
 import com.debasis.smartspend.service.AlertService;
 import com.debasis.smartspend.service.BudgetService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -19,6 +23,7 @@ public class BudgetServiceImpl implements BudgetService {
     private final UserRepository userRepository;
     private final BudgetMapper mapper;
     private final AlertService alertService;
+    private final AuthenticationService userService;
 
     private User getUser(String username) {
         return userRepository.findByEmail(username)
@@ -73,4 +78,13 @@ public class BudgetServiceImpl implements BudgetService {
         String alertMsg = "⚠️ You’ve exceeded your monthly budget!";
         alertService.sendEmailNotification(user, alertMsg);
     }
+    @Override
+    public List<BudgetDto> getBudgetSummary(String username) {
+        User user = userService.getCurrentUser();
+        return budgetRepository.findByUser(user)
+                .stream()
+                .map(mapper::toDto)
+                .collect(Collectors.toList());
+    }
+
 }

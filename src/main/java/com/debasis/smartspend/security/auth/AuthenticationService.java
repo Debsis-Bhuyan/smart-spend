@@ -1,5 +1,6 @@
 package com.debasis.smartspend.security.auth;
 
+import com.debasis.smartspend.dto.AdminUserDto;
 import com.debasis.smartspend.entity.RefreshToken;
 import com.debasis.smartspend.entity.Role;
 import com.debasis.smartspend.entity.User;
@@ -7,6 +8,7 @@ import com.debasis.smartspend.repository.RefreshTokenRepository;
 import com.debasis.smartspend.repository.RoleRepository;
 import com.debasis.smartspend.repository.UserRepository;
 import com.debasis.smartspend.security.jwt.JwtService;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -72,7 +74,7 @@ public class AuthenticationService {
         }
 
         var user = token.getUser();
-        String newAccessToken = jwtService.generateToken(user);
+        String newAccessToken = jwtService.generateAccessToken(user);
 
         return AuthenticationResponse.builder()
                 .accessToken(newAccessToken)
@@ -86,8 +88,8 @@ public class AuthenticationService {
     }
 
     private AuthenticationResponse generateTokenPair(User user) {
-        String accessToken = jwtService.generateToken(user);
-        String refreshTokenString = jwtService.generateToken(user);
+        String accessToken = jwtService.generateAccessToken(user);
+        String refreshTokenString = jwtService.generateRefreshToken(user);
 
         RefreshToken refreshToken = refreshTokenRepository.findByUser(user)
                 .orElse(RefreshToken.builder()
@@ -108,5 +110,20 @@ public class AuthenticationService {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
         return userRepository.findByEmail(username)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + username));
+    }
+    public AdminUserDto updateUserProfile(String username, AdminUserDto updatedProfile) {
+        User user = userRepository.findByEmail(username)
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+
+        if (updatedProfile.getName() != null) {
+            user.setFullName(updatedProfile.getName());
+        }
+
+        User savedUser = userRepository.save(user);
+
+        return AdminUserDto.builder()
+                .name(savedUser.getUsername())
+                .email(savedUser.getEmail())
+                .build();
     }
 }

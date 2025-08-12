@@ -32,4 +32,6 @@ public interface TransactionRepository extends JpaRepository<Transaction,Long> {
     Double sumAmountByUserAndMonth(@Param("userId") Long userId,
                                    @Param("year") int year,
                                    @Param("month") int month);
+    List<Transaction> findTop10ByUserOrderByDateDesc(User user);
+
 }

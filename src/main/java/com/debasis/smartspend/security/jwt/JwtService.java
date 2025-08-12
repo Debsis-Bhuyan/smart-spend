@@ -19,7 +19,10 @@ public class JwtService {
     private String jwtSecret;
 
     @Value("${app.jwt.expiration}")
-    private Long  jwtExpiration;
+    private Long  accessTokenExpiration;
+
+    @Value("${app.jwt.refreshExpiration}")
+    private Long refreshTokenExpiration;
 
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
@@ -30,9 +33,15 @@ public class JwtService {
     }
 
     public String generateToken(User user) {
-        return buildToken(user, jwtExpiration);
+        return buildToken(user, accessTokenExpiration);
+    }
+    public String generateAccessToken(User user) {
+        return buildToken(user, accessTokenExpiration);
     }
 
+    public String generateRefreshToken(User user) {
+        return buildToken(user, refreshTokenExpiration);
+    }
     public boolean isTokenValid(String token, String username) {
         return extractUsername(token).equals(username) && !isTokenExpired(token);
     }

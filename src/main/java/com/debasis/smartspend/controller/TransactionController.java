@@ -7,6 +7,7 @@ import com.debasis.smartspend.service.TransactionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -90,5 +91,8 @@ public class TransactionController {
                 principal.getName(), page, size);
         return ResponseEntity.ok(pagedResult);
     }
-
+    @GetMapping("/recent")
+    public List<TransactionDto> getRecentTransactions() {
+        return transactionService.getRecentTransactions();
+    }
 }

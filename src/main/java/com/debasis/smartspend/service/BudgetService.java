@@ -2,6 +2,8 @@ package com.debasis.smartspend.service;
 
 import com.debasis.smartspend.dto.BudgetDto;
 
+import java.util.List;
+
 public interface BudgetService {
     BudgetDto setBudget(String username, BudgetDto dto);
 
@@ -10,4 +12,7 @@ public interface BudgetService {
     BudgetDto updateBudget(String username, Long id, BudgetDto dto);
 
     void deleteBudget(String username, Long id);
+
+    List<BudgetDto> getBudgetSummary(String username);
+
 }

@@ -8,6 +8,7 @@ import com.debasis.smartspend.exception.ResourceNotFoundException;
 import com.debasis.smartspend.mapper.TransactionMapper;
 import com.debasis.smartspend.repository.TransactionRepository;
 import com.debasis.smartspend.repository.UserRepository;
+import com.debasis.smartspend.security.auth.AuthenticationService;
 import com.debasis.smartspend.service.NotificationService;
 import com.debasis.smartspend.service.TransactionService;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +28,7 @@ public class TransactionServiceImpl implements TransactionService {
     private final UserRepository userRepository;
     private final TransactionMapper mapper;
     private final NotificationService notificationService;
+    private final AuthenticationService userService;
 
     private User getUser(String username) {
         return userRepository.findByEmail(username)
@@ -119,6 +121,14 @@ public class TransactionServiceImpl implements TransactionService {
         Page<Transaction> transactionPage = transactionRepository.findByUser(user,pageable);
 
         return transactionPage.getContent()
+                .stream()
+                .map(mapper::toDto)
+                .collect(Collectors.toList());
+    }
+    @Override
+    public List<TransactionDto> getRecentTransactions() {
+        User user=userService.getCurrentUser();
+        return transactionRepository.findTop10ByUserOrderByDateDesc(user)
                 .stream()
                 .map(mapper::toDto)
                 .collect(Collectors.toList());

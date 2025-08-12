@@ -4,6 +4,7 @@ import com.debasis.smartspend.dto.GoalDto;
 import com.debasis.smartspend.service.GoalService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -42,4 +43,7 @@ public class GoalController {
         goalService.deleteGoal(userId, goalId);
         return ResponseEntity.noContent().build();
     }
+    @GetMapping("/progress")
+    public ResponseEntity<List<GoalDto>> getGoalsProgress() {
+        return ResponseEntity.ok(goalService.getGoalsProgress());    }
 }

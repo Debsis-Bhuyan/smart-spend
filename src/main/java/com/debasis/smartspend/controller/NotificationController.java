@@ -4,6 +4,7 @@ import com.debasis.smartspend.dto.NotificationDTO;
 import com.debasis.smartspend.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;

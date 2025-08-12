@@ -14,4 +14,7 @@ public interface GoalService {
     GoalDto updateGoal(Long userId, Long goalId, GoalDto goalDto);
 
     void deleteGoal(Long userId, Long goalId);
+
+    List<GoalDto> getGoalsProgress();
+
 }

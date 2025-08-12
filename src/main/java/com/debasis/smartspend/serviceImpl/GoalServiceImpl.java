@@ -7,6 +7,7 @@ import com.debasis.smartspend.exception.ResourceNotFoundException;
 import com.debasis.smartspend.mapper.GoalMapper;
 import com.debasis.smartspend.repository.GoalRepository;
 import com.debasis.smartspend.repository.UserRepository;
+import com.debasis.smartspend.security.auth.AuthenticationService;
 import com.debasis.smartspend.service.GoalService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,6 +21,7 @@ public class GoalServiceImpl implements GoalService {
     private final GoalRepository goalRepository;
     private final UserRepository userRepository;
     private final GoalMapper goalMapper;
+    private final AuthenticationService userService;
 
     @Override
     public GoalDto createGoal(Long userId, GoalDto goalDto) {
@@ -77,5 +79,13 @@ public class GoalServiceImpl implements GoalService {
     private User getUser(Long userId) {
         return userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
+    }
+    @Override
+    public List<GoalDto> getGoalsProgress() {
+        User user = userService.getCurrentUser();
+        return goalRepository.findByUser(user)
+                .stream()
+                .map(goalMapper::toDto)
+                .collect(Collectors.toList());
     }
 }
