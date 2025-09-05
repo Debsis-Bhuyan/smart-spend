@@ -15,8 +15,12 @@ public class BudgetMapper {
         budget.setId(dto.getId());
         budget.setMonth(dto.getMonth());
         budget.setYear(dto.getYear());
+        budget.setCategory(dto.getCategory());
         budget.setBudgetAmount(dto.getAmount());
+        budget.setColor(dto.getColor());
         budget.setUser(dto.getUser());
+
+        budget.setSpent(dto.getSpent());
         return budget;
     }
 
@@ -29,7 +33,10 @@ public class BudgetMapper {
                 .id(budget.getId())
                 .month(budget.getMonth())
                 .year(budget.getYear())
+                .category(budget.getCategory())
                 .amount(budget.getBudgetAmount())
+                .color(budget.getColor())
+                .spent(budget.getSpent())
                 .build();
     }
 }

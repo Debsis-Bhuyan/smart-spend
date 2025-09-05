@@ -16,5 +16,8 @@ public class BudgetDto {
     private Integer month;
     private Integer year;
     private Double amount;
+    private String category;
+    private String color;
+    private double spent;
     private User user;
 }

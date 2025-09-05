@@ -1,5 +1,7 @@
 package com.debasis.smartspend.controller;
 
+import com.debasis.smartspend.entity.User;
+import com.debasis.smartspend.security.auth.AuthenticationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import com.debasis.smartspend.dto.TransactionDto;
@@ -7,11 +9,8 @@ import com.debasis.smartspend.service.TransactionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import java.security.Principal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -23,44 +22,49 @@ public class TransactionController {
 
 
     private final TransactionService transactionService;
+    private final AuthenticationService authService;
 
     @Operation(summary = "Add a new transaction")
     @PostMapping
-    public ResponseEntity<TransactionDto> addTransaction(@RequestBody TransactionDto transactionDto,
-                                                         @AuthenticationPrincipal Principal principal) {
-        TransactionDto saved = transactionService.createTransaction(transactionDto, principal.getName());
+    public ResponseEntity<TransactionDto> addTransaction(@RequestBody TransactionDto transactionDto) {
+        User user = authService.getCurrentUser();
+
+        TransactionDto saved = transactionService.createTransaction(transactionDto, user.getUsername());
         return ResponseEntity.ok(saved);
     }
 
     @Operation(summary = "Get all transactions for the current user")
     @GetMapping
-    public ResponseEntity<List<TransactionDto>> getUserTransactions(@AuthenticationPrincipal Principal principal) {
-        List<TransactionDto> transactions = transactionService.getAllTransactions(principal.getName());
+    public ResponseEntity<List<TransactionDto>> getUserTransactions() {
+        User user = authService.getCurrentUser();
+        List<TransactionDto> transactions = transactionService.getAllTransactions(user.getUsername());
         return ResponseEntity.ok(transactions);
     }
 
     @Operation(summary = "Get a transaction by ID")
     @GetMapping("/{id}")
-    public ResponseEntity<TransactionDto> getTransaction(@PathVariable Long id,
-                                                         @AuthenticationPrincipal Principal principal) {
-        TransactionDto dto = transactionService.getTransactionById(id, principal.getName());
+    public ResponseEntity<TransactionDto> getTransaction(@PathVariable Long id) {
+        User user = authService.getCurrentUser();
+        TransactionDto dto = transactionService.getTransactionById(id, user.getUsername());
         return ResponseEntity.ok(dto);
     }
 
     @Operation(summary = "Update a transaction")
     @PutMapping("/{id}")
     public ResponseEntity<TransactionDto> updateTransaction(@PathVariable Long id,
-                                                            @RequestBody TransactionDto updatedDto,
-                                                            @AuthenticationPrincipal Principal principal) {
-        TransactionDto dto = transactionService.updateTransaction(id, updatedDto, principal.getName());
+                                                            @RequestBody TransactionDto updatedDto) {
+        User user = authService.getCurrentUser();
+
+        TransactionDto dto = transactionService.updateTransaction(id, updatedDto, user.getUsername());
         return ResponseEntity.ok(dto);
     }
 
     @Operation(summary = "Delete a transaction")
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteTransaction(@PathVariable Long id,
-                                                  @AuthenticationPrincipal Principal principal) {
-        transactionService.deleteTransaction(id, principal.getName());
+    public ResponseEntity<Void> deleteTransaction(@PathVariable Long id) {
+        User user = authService.getCurrentUser();
+
+        transactionService.deleteTransaction(id, user.getUsername());
         return ResponseEntity.noContent().build();
     }
 
@@ -71,11 +75,11 @@ public class TransactionController {
             @RequestParam(required = false) String type,
             @RequestParam(required = false) String category,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
-            @AuthenticationPrincipal Principal principal
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate
     ) {
+        User user = authService.getCurrentUser();
         List<TransactionDto> result = transactionService.filterTransactions(
-                principal.getName(), type, category, startDate, endDate);
+                user.getUsername(), type, category, startDate, endDate);
         return ResponseEntity.ok(result);
     }
 
@@ -84,11 +88,12 @@ public class TransactionController {
     @GetMapping("/paginated")
     public ResponseEntity<List<TransactionDto>> getPaginatedTransactions(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            @AuthenticationPrincipal Principal principal
+            @RequestParam(defaultValue = "10") int size
     ) {
+        User user = authService.getCurrentUser();
+
         List<TransactionDto> pagedResult = transactionService.getTransactionsWithPagination(
-                principal.getName(), page, size);
+                user.getUsername(), page, size);
         return ResponseEntity.ok(pagedResult);
     }
     @GetMapping("/recent")

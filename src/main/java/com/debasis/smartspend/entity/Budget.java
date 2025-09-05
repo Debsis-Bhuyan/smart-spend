@@ -22,6 +22,12 @@ public class Budget {
 
     private double budgetAmount;
 
+    private String category;
+
+    private String color;
+
+    private double spent;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;

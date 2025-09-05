@@ -35,20 +35,21 @@ public class BudgetServiceImpl implements BudgetService {
         User user = getUser(username);
 
         // Check if budget already exists for month & year
-        budgetRepository.findByUserAndMonthAndYear(user, dto.getMonth(), dto.getYear())
+        budgetRepository.findByUserAndMonthAndYearAndCategory(user, dto.getMonth(), dto.getYear(), dto.getCategory())
                 .ifPresent(existing -> {
                     throw new RuntimeException("Budget already exists for this month and year.");
                 });
 
         Budget budget = mapper.toEntity(dto);
+        budget.setId(null);
         budget.setUser(user);
         return mapper.toDto(budgetRepository.save(budget));
     }
 
     @Override
-    public BudgetDto getBudgetForMonth(String username, int month, int year) {
+    public BudgetDto getBudgetForMonth(String username, int month, int year, String category) {
         User user = getUser(username);
-        Budget  budget = budgetRepository.findByUserAndMonthAndYear(user, month, year)
+        Budget  budget = budgetRepository.findByUserAndMonthAndYearAndCategory(user, month, year, category)
                 .orElseThrow(() -> new ResourceNotFoundException("Budget not found for this period"));
         return mapper.toDto(budget);
     }
@@ -62,7 +63,8 @@ public class BudgetServiceImpl implements BudgetService {
         budget.setBudgetAmount(dto.getAmount());
         budget.setMonth(dto.getMonth());
         budget.setYear(dto.getYear());
-
+        budget.setColor(dto.getColor());
+        budget.setCategory(dto.getCategory());
         return mapper.toDto(budgetRepository.save(budget));
     }
 
@@ -86,5 +88,11 @@ public class BudgetServiceImpl implements BudgetService {
                 .map(mapper::toDto)
                 .collect(Collectors.toList());
     }
+    @Override
+    public  List<BudgetDto> getAllBudgets(User user){
+        return budgetRepository.findByUser(user)
+                .stream()
+                .map(mapper::toDto)
+                .collect(Collectors.toList());    }
 
 }
