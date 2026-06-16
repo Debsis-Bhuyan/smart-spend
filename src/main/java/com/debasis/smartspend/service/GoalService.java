@@ -8,7 +8,7 @@ import java.util.List;
 public interface GoalService {
     GoalDto createGoal(Long userId, GoalDto goalDto);
 
-    List<GoalDto> getAllGoals(Long userId);
+    List<GoalDto> getAllGoals(Long userId, int page, int size);
 
     GoalDto getGoalById(Long userId, Long goalId);
 
@@ -16,7 +16,7 @@ public interface GoalService {
 
     void deleteGoal(Long userId, Long goalId);
 
-    List<GoalDto> getGoalsProgress();
+    List<GoalDto> getGoalsProgress(int page, int size);
 
     public GoalStatsDto getGoalStats(Long userId);
 }

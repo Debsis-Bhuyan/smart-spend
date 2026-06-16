@@ -1,3 +1,4 @@
+
 package com.debasis.smartspend.serviceImpl;
 
 import com.debasis.smartspend.dto.GoalDto;
@@ -12,7 +13,8 @@ import com.debasis.smartspend.security.auth.AuthenticationService;
 import com.debasis.smartspend.service.GoalService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -39,11 +41,12 @@ public class GoalServiceImpl implements GoalService {
     }
 
     @Override
-    public List<GoalDto> getAllGoals(Long userId) {
+    public List<GoalDto> getAllGoals(Long userId, int page, int size) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
 
-        return goalRepository.findByUser(user).stream()
+        Pageable pageable = PageRequest.of(page, size);
+        return goalRepository.findByUser(user, pageable).stream()
                 .map(goalMapper::toDto)
                 .collect(Collectors.toList());
     }
@@ -82,9 +85,10 @@ public class GoalServiceImpl implements GoalService {
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
     }
     @Override
-    public List<GoalDto> getGoalsProgress() {
+    public List<GoalDto> getGoalsProgress(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
         User user = userService.getCurrentUser();
-        return goalRepository.findByUser(user)
+        return goalRepository.findByUser(user, pageable)
                 .stream()
                 .map(goalMapper::toDto)
                 .collect(Collectors.toList());

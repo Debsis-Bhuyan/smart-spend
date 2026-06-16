@@ -14,6 +14,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -73,11 +76,12 @@ public class FileStorageServiceImpl implements FileStorageService {
     }
 
     @Override
-    public List<FileDocumentDto> getUserFiles(String username) {
+    public List<FileDocumentDto> getUserFiles(String username, int page, int size) {
         User user = userRepo.findByEmail(username)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        return fileRepo.findByUser(user)
+        Pageable pageable = PageRequest.of(page, size);
+        return fileRepo.findByUser(user, pageable)
                 .stream()
                 .map(this::mapToDto)
                 .collect(Collectors.toList());

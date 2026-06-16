@@ -13,6 +13,9 @@ import com.debasis.smartspend.service.BudgetService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -81,16 +84,18 @@ public class BudgetServiceImpl implements BudgetService {
         alertService.sendEmailNotification(user, alertMsg);
     }
     @Override
-    public List<BudgetDto> getBudgetSummary(String username) {
+    public List<BudgetDto> getBudgetSummary(String username, int page, int size) {
         User user = userService.getCurrentUser();
-        return budgetRepository.findByUser(user)
+        Pageable pageable = PageRequest.of(page, size);
+        return budgetRepository.findByUser(user, pageable)
                 .stream()
                 .map(mapper::toDto)
                 .collect(Collectors.toList());
     }
     @Override
-    public  List<BudgetDto> getAllBudgets(User user){
-        return budgetRepository.findByUser(user)
+    public  List<BudgetDto> getAllBudgets(User user, int page, int size){
+        Pageable pageable = PageRequest.of(page, size);
+        return budgetRepository.findByUser(user, pageable)
                 .stream()
                 .map(mapper::toDto)
                 .collect(Collectors.toList());    }

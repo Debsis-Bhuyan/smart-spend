@@ -1,13 +1,14 @@
 package com.debasis.smartspend.controller;
 
+import com.debasis.smartspend.dto.ApiResponse;
 import com.debasis.smartspend.dto.GoalDto;
 import com.debasis.smartspend.dto.GoalStatsDto;
 import com.debasis.smartspend.entity.User;
 import com.debasis.smartspend.security.auth.AuthenticationService;
+import org.springframework.web.bind.annotation.RequestParam;
 import com.debasis.smartspend.service.GoalService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,45 +21,89 @@ public class GoalController {
     private final AuthenticationService authService;
 
     @PostMapping
-    public ResponseEntity<GoalDto> createGoal(@RequestBody GoalDto dto) {
+    public ResponseEntity<ApiResponse<GoalDto>> createGoal(@RequestBody GoalDto dto) {
         User user = authService.getCurrentUser();
-        return ResponseEntity.ok(goalService.createGoal(user.getId(), dto));
+        GoalDto saved = goalService.createGoal(user.getId(), dto);
+        ApiResponse<GoalDto> response = ApiResponse.<GoalDto>builder()
+                .success(true)
+                .message("Goal created successfully")
+                .data(saved)
+                .build();
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping
-    public ResponseEntity<List<GoalDto>> getAllGoals() {
+    public ResponseEntity<ApiResponse<List<GoalDto>>> getAllGoals(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
         User user = authService.getCurrentUser();
-        return ResponseEntity.ok(goalService.getAllGoals(user.getId()));
+        List<GoalDto> goals = goalService.getAllGoals(user.getId(), page, size);
+        ApiResponse<List<GoalDto>> response = ApiResponse.<List<GoalDto>>builder()
+                .success(true)
+                .message("Goals retrieved successfully")
+                .data(goals)
+                .build();
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{goalId}")
-    public ResponseEntity<GoalDto> getGoal(@PathVariable Long goalId) {
+    public ResponseEntity<ApiResponse<GoalDto>> getGoal(@PathVariable Long goalId) {
         User user = authService.getCurrentUser();
-        return ResponseEntity.ok(goalService.getGoalById(user.getId(), goalId));
+        GoalDto goal = goalService.getGoalById(user.getId(), goalId);
+        ApiResponse<GoalDto> response = ApiResponse.<GoalDto>builder()
+                .success(true)
+                .message("Goal retrieved successfully")
+                .data(goal)
+                .build();
+        return ResponseEntity.ok(response);
     }
 
-    @PutMapping("/{userId}/{goalId}")
-    public ResponseEntity<GoalDto> updateGoal(@PathVariable Long userId,
-                                              @PathVariable Long goalId,
-                                              @RequestBody GoalDto dto) {
-        return ResponseEntity.ok(goalService.updateGoal(userId, goalId, dto));
+    @PutMapping("/{goalId}")
+    public ResponseEntity<ApiResponse<GoalDto>> updateGoal(@PathVariable Long goalId,
+                                                      @RequestBody GoalDto dto) {
+        User user = authService.getCurrentUser();
+        GoalDto updated = goalService.updateGoal(user.getId(), goalId, dto);
+        ApiResponse<GoalDto> response = ApiResponse.<GoalDto>builder()
+                .success(true)
+                .message("Goal updated successfully")
+                .data(updated)
+                .build();
+        return ResponseEntity.ok(response);
     }
 
-    @DeleteMapping("/{userId}/{goalId}")
-    public ResponseEntity<Void> deleteGoal(@PathVariable Long userId,
-                                           @PathVariable Long goalId) {
-        goalService.deleteGoal(userId, goalId);
-        return ResponseEntity.noContent().build();
+    @DeleteMapping("/{goalId}")
+    public ResponseEntity<ApiResponse<Void>> deleteGoal(@PathVariable Long goalId) {
+        User user = authService.getCurrentUser();
+        goalService.deleteGoal(user.getId(), goalId);
+        ApiResponse<Void> response = ApiResponse.<Void>builder()
+                .success(true)
+                .message("Goal deleted successfully")
+                .build();
+        return ResponseEntity.ok(response);
     }
+
     @GetMapping("/progress")
-    public ResponseEntity<List<GoalDto>> getGoalsProgress() {
-
-        return ResponseEntity.ok(goalService.getGoalsProgress());
+    public ResponseEntity<ApiResponse<List<GoalDto>>> getGoalsProgress(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        List<GoalDto> progress = goalService.getGoalsProgress(page, size);
+        ApiResponse<List<GoalDto>> response = ApiResponse.<List<GoalDto>>builder()
+                .success(true)
+                .message("Goals progress retrieved successfully")
+                .data(progress)
+                .build();
+        return ResponseEntity.ok(response);
     }
+
     @GetMapping("/stats")
-    public ResponseEntity<GoalStatsDto> getGoalStats() {
+    public ResponseEntity<ApiResponse<GoalStatsDto>> getGoalStats() {
         User user = authService.getCurrentUser();
         GoalStatsDto stats = goalService.getGoalStats(user.getId());
-        return ResponseEntity.ok(stats);
+        ApiResponse<GoalStatsDto> response = ApiResponse.<GoalStatsDto>builder()
+                .success(true)
+                .message("Goal stats retrieved successfully")
+                .data(stats)
+                .build();
+        return ResponseEntity.ok(response);
     }
 }

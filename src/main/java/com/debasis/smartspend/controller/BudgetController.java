@@ -1,5 +1,6 @@
 package com.debasis.smartspend.controller;
 
+import com.debasis.smartspend.dto.ApiResponse;
 import com.debasis.smartspend.dto.BudgetDto;
 import com.debasis.smartspend.entity.User;
 import com.debasis.smartspend.security.auth.AuthenticationService;
@@ -8,11 +9,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import java.security.Principal;
 import java.util.List;
 
 @RestController
@@ -25,51 +23,85 @@ public class BudgetController {
 
     @Operation(summary = "Set a new budget")
     @PostMapping
-    public ResponseEntity<BudgetDto> createBudget(@RequestBody BudgetDto dto) {
+    public ResponseEntity<ApiResponse<BudgetDto>> createBudget(@RequestBody BudgetDto dto) {
         User user = authService.getCurrentUser();
         BudgetDto saved = budgetService.setBudget(user.getUsername(), dto);
-        return ResponseEntity.ok(saved);
+        ApiResponse<BudgetDto> response = ApiResponse.<BudgetDto>builder()
+                .success(true)
+                .message("Budget created successfully")
+                .data(saved)
+                .build();
+        return ResponseEntity.ok(response);
     }
 
     @Operation(summary = "Get budget for a specific month/year")
     @GetMapping("/by-month")
-    public ResponseEntity<BudgetDto> getBudget(@RequestParam int month,
-                                               @RequestParam int year,@RequestParam String category) {
+    public ResponseEntity<ApiResponse<BudgetDto>> getBudget(@RequestParam int month,
+                                                       @RequestParam int year, @RequestParam String category) {
         User user = authService.getCurrentUser();
-
-        BudgetDto dto = budgetService.getBudgetForMonth(user.getUsername(), month, year,category );
-        return ResponseEntity.ok(dto);
+        BudgetDto dto = budgetService.getBudgetForMonth(user.getUsername(), month, year, category);
+        ApiResponse<BudgetDto> response = ApiResponse.<BudgetDto>builder()
+                .success(true)
+                .message("Budget retrieved successfully")
+                .data(dto)
+                .build();
+        return ResponseEntity.ok(response);
     }
 
     @Operation(summary = "Get All budget")
     @GetMapping
-    public ResponseEntity<List<BudgetDto>> getBudget() {
+    public ResponseEntity<ApiResponse<List<BudgetDto>>> getBudget(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
         User user = authService.getCurrentUser();
-        List<BudgetDto> dto = budgetService.getAllBudgets(user);
-        return ResponseEntity.ok(dto);
+        List<BudgetDto> dto = budgetService.getAllBudgets(user, page, size);
+        ApiResponse<List<BudgetDto>> response = ApiResponse.<List<BudgetDto>>builder()
+                .success(true)
+                .message("Budgets retrieved successfully")
+                .data(dto)
+                .build();
+        return ResponseEntity.ok(response);
     }
 
     @Operation(summary = "Update an existing budget")
     @PutMapping("/{id}")
-    public ResponseEntity<BudgetDto> updateBudget(@PathVariable Long id,
-                                                  @RequestBody BudgetDto dto) {
+    public ResponseEntity<ApiResponse<BudgetDto>> updateBudget(@PathVariable Long id,
+                                                          @RequestBody BudgetDto dto) {
         User user = authService.getCurrentUser();
-
         BudgetDto updated = budgetService.updateBudget(user.getUsername(), id, dto);
-        return ResponseEntity.ok(updated);
+        ApiResponse<BudgetDto> response = ApiResponse.<BudgetDto>builder()
+                .success(true)
+                .message("Budget updated successfully")
+                .data(updated)
+                .build();
+        return ResponseEntity.ok(response);
     }
 
     @Operation(summary = "Delete a budget")
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteBudget(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<Void>> deleteBudget(@PathVariable Long id) {
         User user = authService.getCurrentUser();
         budgetService.deleteBudget(user.getUsername(), id);
-        return ResponseEntity.noContent().build();
+        ApiResponse<Void> response = ApiResponse.<Void>builder()
+                .success(true)
+                .message("Budget deleted successfully")
+                .build();
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/summary")
-    public ResponseEntity<List<BudgetDto>> getBudgetSummary() {
+    public ResponseEntity<ApiResponse<List<BudgetDto>>> getBudgetSummary(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
         User user = authService.getCurrentUser();
-        return ResponseEntity.ok(budgetService.getBudgetSummary(user.getUsername()));
+        List<BudgetDto> dto = budgetService.getBudgetSummary(user.getUsername(), page, size);
+        ApiResponse<List<BudgetDto>> response = ApiResponse.<List<BudgetDto>>builder()
+                .success(true)
+                .message("Budget summary retrieved successfully")
+                .data(dto)
+                .build();
+        return ResponseEntity.ok(response);
     }
 }

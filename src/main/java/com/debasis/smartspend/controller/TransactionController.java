@@ -1,6 +1,6 @@
 package com.debasis.smartspend.controller;
 
-import com.debasis.smartspend.dto.RecurringTransactionDto;
+import com.debasis.smartspend.dto.ApiResponse;
 import com.debasis.smartspend.entity.User;
 import com.debasis.smartspend.security.auth.AuthenticationService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -23,58 +23,78 @@ import java.util.List;
 @Tag(name = "Transactions", description = "Manage personal financial transactions")
 public class TransactionController {
 
-
     private final TransactionService transactionService;
     private final AuthenticationService authService;
 
     @Operation(summary = "Add a new transaction")
     @PostMapping
-    public ResponseEntity<TransactionDto> addTransaction(@RequestBody TransactionDto transactionDto) {
+    public ResponseEntity<ApiResponse<TransactionDto>> addTransaction(@RequestBody TransactionDto transactionDto) {
         User user = authService.getCurrentUser();
-
         TransactionDto saved = transactionService.createTransaction(transactionDto, user.getUsername());
-        return ResponseEntity.ok(saved);
+        ApiResponse<TransactionDto> response = ApiResponse.<TransactionDto>builder()
+                .success(true)
+                .message("Transaction created successfully")
+                .data(saved)
+                .build();
+        return ResponseEntity.ok(response);
     }
 
     @Operation(summary = "Get all transactions for the current user")
     @GetMapping
-    public ResponseEntity<List<TransactionDto>> getUserTransactions() {
+    public ResponseEntity<ApiResponse<List<TransactionDto>>> getUserTransactions() {
         User user = authService.getCurrentUser();
         List<TransactionDto> transactions = transactionService.getAllTransactions(user.getUsername());
-        return ResponseEntity.ok(transactions);
+        ApiResponse<List<TransactionDto>> response = ApiResponse.<List<TransactionDto>>builder()
+                .success(true)
+                .message("Transactions retrieved successfully")
+                .data(transactions)
+                .build();
+        return ResponseEntity.ok(response);
     }
 
     @Operation(summary = "Get a transaction by ID")
     @GetMapping("/{id}")
-    public ResponseEntity<TransactionDto> getTransaction(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<TransactionDto>> getTransaction(@PathVariable Long id) {
         User user = authService.getCurrentUser();
         TransactionDto dto = transactionService.getTransactionById(id, user.getUsername());
-        return ResponseEntity.ok(dto);
+        ApiResponse<TransactionDto> response = ApiResponse.<TransactionDto>builder()
+                .success(true)
+                .message("Transaction retrieved successfully")
+                .data(dto)
+                .build();
+        return ResponseEntity.ok(response);
     }
 
     @Operation(summary = "Update a transaction")
     @PutMapping("/{id}")
-    public ResponseEntity<TransactionDto> updateTransaction(@PathVariable Long id,
+    public ResponseEntity<ApiResponse<TransactionDto>> updateTransaction(@PathVariable Long id,
                                                             @RequestBody TransactionDto updatedDto) {
         User user = authService.getCurrentUser();
-
         TransactionDto dto = transactionService.updateTransaction(id, updatedDto, user.getUsername());
-        return ResponseEntity.ok(dto);
+        ApiResponse<TransactionDto> response = ApiResponse.<TransactionDto>builder()
+                .success(true)
+                .message("Transaction updated successfully")
+                .data(dto)
+                .build();
+        return ResponseEntity.ok(response);
     }
 
     @Operation(summary = "Delete a transaction")
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteTransaction(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<Void>> deleteTransaction(@PathVariable Long id) {
         User user = authService.getCurrentUser();
-
         transactionService.deleteTransaction(id, user.getUsername());
-        return ResponseEntity.noContent().build();
+        ApiResponse<Void> response = ApiResponse.<Void>builder()
+                .success(true)
+                .message("Transaction deleted successfully")
+                .build();
+        return ResponseEntity.ok(response);
     }
 
     // ✅ FILTERING ENDPOINT
     @Operation(summary = "Filter transactions by type, category, and date range")
     @GetMapping("/filter")
-    public ResponseEntity<List<TransactionDto>> filterTransactions(
+    public ResponseEntity<ApiResponse<List<TransactionDto>>> filterTransactions(
             @RequestParam(required = false) String type,
             @RequestParam(required = false) String category,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
@@ -83,38 +103,57 @@ public class TransactionController {
         User user = authService.getCurrentUser();
         List<TransactionDto> result = transactionService.filterTransactions(
                 user.getUsername(), type, category, startDate, endDate);
-        return ResponseEntity.ok(result);
+        ApiResponse<List<TransactionDto>> response = ApiResponse.<List<TransactionDto>>builder()
+                .success(true)
+                .message("Filtered transactions retrieved successfully")
+                .data(result)
+                .build();
+        return ResponseEntity.ok(response);
     }
 
     // ✅ PAGINATION ENDPOINT
     @Operation(summary = "Get paginated transactions for the current user")
     @GetMapping("/paginated")
-    public ResponseEntity<List<TransactionDto>> getPaginatedTransactions(
+    public ResponseEntity<ApiResponse<List<TransactionDto>>> getPaginatedTransactions(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
         User user = authService.getCurrentUser();
-
         List<TransactionDto> pagedResult = transactionService.getTransactionsWithPagination(
                 user.getUsername(), page, size);
-        return ResponseEntity.ok(pagedResult);
-    }
-    @GetMapping("/recent")
-    public List<TransactionDto> getRecentTransactions() {
-        return transactionService.getRecentTransactions();
+        ApiResponse<List<TransactionDto>> response = ApiResponse.<List<TransactionDto>>builder()
+                .success(true)
+                .message("Paginated transactions retrieved successfully")
+                .data(pagedResult)
+                .build();
+        return ResponseEntity.ok(response);
     }
 
+    @Operation(summary = "Get recent transactions for the current user")
+    @GetMapping("/recent")
+    public ResponseEntity<ApiResponse<List<TransactionDto>>> getRecentTransactions() {
+        List<TransactionDto> result = transactionService.getRecentTransactions();
+        ApiResponse<List<TransactionDto>> response = ApiResponse.<List<TransactionDto>>builder()
+                .success(true)
+                .message("Recent transactions retrieved successfully")
+                .data(result)
+                .build();
+        return ResponseEntity.ok(response);
+    }
+
+    @Operation(summary = "Create transaction and update budget")
     @PostMapping("/budget/{budgetId}")
-    public ResponseEntity<?> createTransactionWithBudget(
+    public ResponseEntity<ApiResponse<String>> createTransactionWithBudget(
             @PathVariable Long budgetId,
             @RequestBody TransactionDto request,
             @AuthenticationPrincipal UserDetails userDetails
     ) {
-        try {
-            transactionService.createTransactionWithBudget(request, budgetId, userDetails.getUsername());
-            return ResponseEntity.ok("Transaction created and budget updated.");
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        transactionService.createTransactionWithBudget(request, budgetId, userDetails.getUsername());
+        ApiResponse<String> response = ApiResponse.<String>builder()
+                .success(true)
+                .message("Transaction created and budget updated successfully.")
+                .data("Transaction created and budget updated.")
+                .build();
+        return ResponseEntity.ok(response);
     }
 }

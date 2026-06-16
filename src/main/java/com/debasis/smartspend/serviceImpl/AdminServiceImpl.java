@@ -10,6 +10,9 @@ import com.debasis.smartspend.service.AdminService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -21,8 +24,9 @@ public class AdminServiceImpl implements AdminService {
     private final GoalRepository goalRepository;
 
     @Override
-    public List<AdminUserDto> getAllUsers() {
-        return userRepository.findAll().stream()
+    public List<AdminUserDto> getAllUsers(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return userRepository.findAll(pageable).getContent().stream()
                 .map(user -> AdminUserDto.builder()
                         .id(user.getId())
                         .name(user.getFullName())
@@ -33,8 +37,9 @@ public class AdminServiceImpl implements AdminService {
                 .collect(Collectors.toList());
     }
     @Override
-    public List<AdminTransactionDto> getAllTransactions() {
-        return transactionRepository.findAll().stream()
+    public List<AdminTransactionDto> getAllTransactions(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return transactionRepository.findAll(pageable).getContent().stream()
                 .map(tx -> AdminTransactionDto.builder()
                         .id(tx.getId())
                         .category(tx.getCategory())
@@ -49,8 +54,9 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
-    public List<AdminGoalDto> getAllGoals() {
-        return goalRepository.findAll().stream()
+    public List<AdminGoalDto> getAllGoals(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return goalRepository.findAll(pageable).getContent().stream()
                 .map(goal -> AdminGoalDto.builder()
                         .id(goal.getId())
                         .title(goal.getGoalName())

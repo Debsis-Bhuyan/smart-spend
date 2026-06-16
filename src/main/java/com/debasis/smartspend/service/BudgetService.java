@@ -14,7 +14,7 @@ public interface BudgetService {
 
     void deleteBudget(String username, Long id);
 
-    List<BudgetDto> getBudgetSummary(String username);
+    List<BudgetDto> getBudgetSummary(String username, int page, int size);
 
-    List<BudgetDto> getAllBudgets(User user);
+    List<BudgetDto> getAllBudgets(User user, int page, int size);
 }

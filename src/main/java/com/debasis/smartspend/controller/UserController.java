@@ -1,5 +1,6 @@
 package com.debasis.smartspend.controller;
 
+import com.debasis.smartspend.dto.ApiResponse;
 import com.debasis.smartspend.entity.User;
 import com.debasis.smartspend.exception.ResourceNotFoundException;
 import com.debasis.smartspend.repository.UserRepository;
@@ -19,12 +20,17 @@ public class UserController {
     private final UserRepository userRepository;
 
     @PutMapping("/users/budget-limit")
-    public ResponseEntity<?> updateBudgetLimit(@RequestParam Double newLimit, Principal principal) {
+    public ResponseEntity<ApiResponse<String>> updateBudgetLimit(@RequestParam Double newLimit, Principal principal) {
         String username = principal.getName();
         User user = userRepository.findByEmail(username)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with email: " + username));
         user.setBudgetLimit(newLimit);
         userRepository.save(user);
-        return ResponseEntity.ok("Budget limit updated to ₹" + newLimit);
+        ApiResponse<String> response = ApiResponse.<String>builder()
+                .success(true)
+                .message("Budget limit updated successfully.")
+                .data("Budget limit updated to ₹" + newLimit)
+                .build();
+        return ResponseEntity.ok(response);
     }
 }

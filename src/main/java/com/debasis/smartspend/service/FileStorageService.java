@@ -11,6 +11,6 @@ public interface FileStorageService
 {
     FileDocumentDto storeFile(MultipartFile file, String username, Long transactionId) throws IOException;
     byte[] downloadFile(Long id) throws IOException;
-    List<FileDocumentDto> getUserFiles(String username);
+    List<FileDocumentDto> getUserFiles(String username, int page, int size);
     void deleteFile(Long id) throws IOException;
 }
