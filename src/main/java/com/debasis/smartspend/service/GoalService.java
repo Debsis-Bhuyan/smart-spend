@@ -1,6 +1,7 @@
 package com.debasis.smartspend.service;
 
 import com.debasis.smartspend.dto.GoalDto;
+import com.debasis.smartspend.dto.GoalStatsDto;
 
 import java.util.List;
 
@@ -17,4 +18,5 @@ public interface GoalService {
 
     List<GoalDto> getGoalsProgress();
 
+    public GoalStatsDto getGoalStats(Long userId);
 }

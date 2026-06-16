@@ -1,6 +1,7 @@
 package com.debasis.smartspend.serviceImpl;
 
 import com.debasis.smartspend.dto.GoalDto;
+import com.debasis.smartspend.dto.GoalStatsDto;
 import com.debasis.smartspend.entity.Goal;
 import com.debasis.smartspend.entity.User;
 import com.debasis.smartspend.exception.ResourceNotFoundException;
@@ -87,5 +88,17 @@ public class GoalServiceImpl implements GoalService {
                 .stream()
                 .map(goalMapper::toDto)
                 .collect(Collectors.toList());
+    }
+    @Override
+    public GoalStatsDto getGoalStats(Long userId) {
+        User user = userService.getCurrentUser();
+        List<Goal> goals = goalRepository.findByUser(user);
+
+        int totalGoals = goals.size();
+        int completedGoals = (int) goals.stream().filter(Goal::getAchieved).count();
+        double totalSavedAmount = goals.stream().mapToDouble(Goal::getCurrentSaved).sum();
+        double totalTargetAmount = goals.stream().mapToDouble(Goal::getTargetAmount).sum();
+
+        return new GoalStatsDto(totalGoals, completedGoals, totalSavedAmount, totalTargetAmount);
     }
 }

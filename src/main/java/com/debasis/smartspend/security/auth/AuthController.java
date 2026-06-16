@@ -65,4 +65,18 @@ public class AuthController {
                                                  @RequestBody AdminUserDto updatedUser) {
         return ResponseEntity.ok(authService.updateUserProfile(user.getUsername(), updatedUser));
     }
+
+    @PostMapping("/change-password")
+    public ResponseEntity<?> changePassword(
+            @RequestBody ChangePasswordRequest request,
+            @AuthenticationPrincipal UserDetails userDetails
+    ) {
+        try {
+            authService.changePassword(userDetails.getUsername(), request);
+            return ResponseEntity.ok("Password changed successfully.");
+        } catch (RuntimeException e) {
+            // Return 400 Bad Request with the exception message
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
 }

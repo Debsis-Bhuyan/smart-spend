@@ -30,7 +30,7 @@ public class Goal {
     private boolean achieved = false;
 
     public Boolean getAchieved() {
-        return achieved;
+        return this.achieved;
     }
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")

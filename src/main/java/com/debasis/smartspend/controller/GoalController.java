@@ -1,6 +1,9 @@
 package com.debasis.smartspend.controller;
 
 import com.debasis.smartspend.dto.GoalDto;
+import com.debasis.smartspend.dto.GoalStatsDto;
+import com.debasis.smartspend.entity.User;
+import com.debasis.smartspend.security.auth.AuthenticationService;
 import com.debasis.smartspend.service.GoalService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -14,20 +17,24 @@ import java.util.List;
 @RequiredArgsConstructor
 public class GoalController {
     private final GoalService goalService;
+    private final AuthenticationService authService;
 
-    @PostMapping("/{userId}")
-    public ResponseEntity<GoalDto> createGoal(@PathVariable Long userId, @RequestBody GoalDto dto) {
-        return ResponseEntity.ok(goalService.createGoal(userId, dto));
+    @PostMapping
+    public ResponseEntity<GoalDto> createGoal(@RequestBody GoalDto dto) {
+        User user = authService.getCurrentUser();
+        return ResponseEntity.ok(goalService.createGoal(user.getId(), dto));
     }
 
-    @GetMapping("/{userId}")
-    public ResponseEntity<List<GoalDto>> getAllGoals(@PathVariable Long userId) {
-        return ResponseEntity.ok(goalService.getAllGoals(userId));
+    @GetMapping
+    public ResponseEntity<List<GoalDto>> getAllGoals() {
+        User user = authService.getCurrentUser();
+        return ResponseEntity.ok(goalService.getAllGoals(user.getId()));
     }
 
-    @GetMapping("/{userId}/{goalId}")
-    public ResponseEntity<GoalDto> getGoal(@PathVariable Long userId, @PathVariable Long goalId) {
-        return ResponseEntity.ok(goalService.getGoalById(userId, goalId));
+    @GetMapping("/{goalId}")
+    public ResponseEntity<GoalDto> getGoal(@PathVariable Long goalId) {
+        User user = authService.getCurrentUser();
+        return ResponseEntity.ok(goalService.getGoalById(user.getId(), goalId));
     }
 
     @PutMapping("/{userId}/{goalId}")
@@ -45,5 +52,13 @@ public class GoalController {
     }
     @GetMapping("/progress")
     public ResponseEntity<List<GoalDto>> getGoalsProgress() {
-        return ResponseEntity.ok(goalService.getGoalsProgress());    }
+
+        return ResponseEntity.ok(goalService.getGoalsProgress());
+    }
+    @GetMapping("/stats")
+    public ResponseEntity<GoalStatsDto> getGoalStats() {
+        User user = authService.getCurrentUser();
+        GoalStatsDto stats = goalService.getGoalStats(user.getId());
+        return ResponseEntity.ok(stats);
+    }
 }

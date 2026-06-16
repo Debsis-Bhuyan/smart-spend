@@ -1,5 +1,6 @@
 package com.debasis.smartspend.controller;
 
+import com.debasis.smartspend.dto.RecurringTransactionDto;
 import com.debasis.smartspend.entity.User;
 import com.debasis.smartspend.security.auth.AuthenticationService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -9,6 +10,8 @@ import com.debasis.smartspend.service.TransactionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -99,5 +102,19 @@ public class TransactionController {
     @GetMapping("/recent")
     public List<TransactionDto> getRecentTransactions() {
         return transactionService.getRecentTransactions();
+    }
+
+    @PostMapping("/budget/{budgetId}")
+    public ResponseEntity<?> createTransactionWithBudget(
+            @PathVariable Long budgetId,
+            @RequestBody TransactionDto request,
+            @AuthenticationPrincipal UserDetails userDetails
+    ) {
+        try {
+            transactionService.createTransactionWithBudget(request, budgetId, userDetails.getUsername());
+            return ResponseEntity.ok("Transaction created and budget updated.");
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 }

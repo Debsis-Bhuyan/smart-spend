@@ -24,4 +24,7 @@ public interface TransactionService {
     List<TransactionDto> getTransactionsWithPagination(String username, int page, int size);
 
     List<TransactionDto> getRecentTransactions();
+
+    public void createTransactionWithBudget(TransactionDto request, Long budgetId, String username) ;
+
 }

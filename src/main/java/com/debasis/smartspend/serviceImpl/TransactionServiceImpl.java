@@ -1,11 +1,13 @@
 package com.debasis.smartspend.serviceImpl;
 
 import com.debasis.smartspend.dto.TransactionDto;
+import com.debasis.smartspend.entity.Budget;
 import com.debasis.smartspend.entity.Transaction;
 import com.debasis.smartspend.entity.TransactionType;
 import com.debasis.smartspend.entity.User;
 import com.debasis.smartspend.exception.ResourceNotFoundException;
 import com.debasis.smartspend.mapper.TransactionMapper;
+import com.debasis.smartspend.repository.BudgetRepository;
 import com.debasis.smartspend.repository.TransactionRepository;
 import com.debasis.smartspend.repository.UserRepository;
 import com.debasis.smartspend.security.auth.AuthenticationService;
@@ -29,6 +31,7 @@ public class TransactionServiceImpl implements TransactionService {
     private final TransactionMapper mapper;
     private final NotificationService notificationService;
     private final AuthenticationService userService;
+    private final BudgetRepository budgetRepository;
 
     private User getUser(String username) {
         return userRepository.findByEmail(username)
@@ -133,4 +136,44 @@ public class TransactionServiceImpl implements TransactionService {
                 .map(mapper::toDto)
                 .collect(Collectors.toList());
     }
+
+    // In TransactionService.java
+
+    public void createTransactionWithBudget(TransactionDto request, Long budgetId, String username) {
+        User user = userRepository.findByEmail(username)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        Budget budget = budgetRepository.findById(budgetId)
+                .orElseThrow(() -> new RuntimeException("Budget not found"));
+
+        if (!budget.getUser().getId().equals(user.getId())) {
+            throw new RuntimeException("Unauthorized access to this budget");
+        }
+
+        double amount = request.getAmount();
+        if (request.getType() == TransactionType.EXPENSE) {
+            double remaining = budget.getBudgetAmount() - budget.getSpent();
+            if (amount > remaining) {
+                throw new RuntimeException("Transaction exceeds budget limit. Remaining: $" + remaining);
+            }
+            budget.setSpent(budget.getSpent() + amount);
+        }
+
+        // Save budget update
+        budgetRepository.save(budget);
+
+        // Save transaction
+        Transaction transaction = Transaction.builder()
+                .user(user)
+                .description(request.getDescription())
+                .amount(request.getType() == TransactionType.EXPENSE ? -amount : amount)
+                .category(request.getCategory())
+                .type(request.getType())
+                .date(request.getDate() != null ? request.getDate() : LocalDate.now())
+                .description(request.getDescription())
+                .build();
+
+        transactionRepository.save(transaction);
+    }
+
 }
